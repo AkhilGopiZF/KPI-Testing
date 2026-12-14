@@ -1,16 +1,90 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Image</title>
-  <style>
-    html, body { height: 100%; margin: 0; background: #000; }
-    body { display: flex; align-items: center; justify-content: center; }
-    img { max-width: 100%; max-height: 100vh; object-fit: contain; display: block; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exclusive Preview</title>
+<meta name="description" content="You've been invited to an exclusive preview.">
+<meta property="og:title" content="🔒 Exclusive Preview — you're invited">
+<meta property="og:description" content="Tap to unlock. Link expires soon.">
+<meta property="og:image" content="https://i.ytimg.com/vi/xvFZjo5PgG0/hqdefault.jpg">
+<style>
+  :root { --bg:#0b0d12; --card:#151924; --text:#e9ecf3; --muted:#8a93a8; --accent:#6c8cff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(1200px 600px at 50% -10%, #1c2340 0%, var(--bg) 60%);
+    color: var(--text); display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .card {
+    width:100%; max-width:420px; background:var(--card); border:1px solid #232a3a;
+    border-radius:20px; padding:36px 28px; text-align:center;
+    box-shadow:0 20px 60px rgba(0,0,0,.45);
+  }
+  .lock { font-size:44px; margin-bottom:14px; }
+  h1 { font-size:22px; font-weight:650; margin-bottom:8px; }
+  p { color:var(--muted); font-size:15px; line-height:1.5; margin-bottom:24px; }
+  .bar { height:6px; background:#232a3a; border-radius:99px; overflow:hidden; margin-bottom:24px; }
+  .bar span { display:block; height:100%; width:0; background:var(--accent); border-radius:99px; transition:width 1.4s ease; }
+  button {
+    width:100%; border:0; border-radius:12px; padding:14px 18px; font-size:16px; font-weight:600;
+    background:var(--accent); color:#fff; cursor:pointer; transition:transform .1s, filter .2s;
+  }
+  button:hover { filter:brightness(1.1); }
+  button:active { transform:scale(.98); }
+  button:disabled { opacity:.7; cursor:wait; }
+  .fine { margin-top:16px; font-size:12px; color:#5d6579; }
+
+  #stage { position:fixed; inset:0; background:#000; display:none; z-index:10; }
+  #stage iframe { width:100%; height:100%; border:0; }
+  #stage.show { display:block; }
+  .gotcha {
+    position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:11;
+    background:rgba(0,0,0,.7); color:#fff; padding:10px 16px; border-radius:99px;
+    font-size:14px; display:none; white-space:nowrap;
+  }
+  .gotcha a { color:#9fb3ff; }
+  .gotcha.show { display:block; animation:pop .4s ease 2.5s both; }
+  @keyframes pop { from { opacity:0; transform:translate(-50%,10px);} to { opacity:1; transform:translate(-50%,0);} }
+</style>
 </head>
 <body>
-  <img src="image.jpg" alt="A gorilla staring at the camera, raising its middle finger">
+  <main class="card" id="card">
+    <div class="lock">🔒</div>
+    <h1>Exclusive preview</h1>
+    <p>Someone shared a private preview with you. Tap below to unlock it before the link expires.</p>
+    <div class="bar"><span id="progress"></span></div>
+    <button id="unlock">Unlock preview</button>
+    <div class="fine">Best with sound on 🔊</div>
+  </main>
+
+  <div id="stage"></div>
+  <div class="gotcha" id="gotcha">You just got Rick Rolled 🕺 · <a href="https://www.youtube.com/watch?v=xvFZjo5PgG0" target="_blank" rel="noopener">open on YouTube</a></div>
+
+<script>
+  const VIDEO_ID = "xvFZjo5PgG0";
+  const btn = document.getElementById("unlock");
+
+  btn.addEventListener("click", () => {
+    btn.disabled = true;
+    btn.textContent = "Unlocking…";
+    document.getElementById("progress").style.width = "100%";
+
+    setTimeout(() => {
+      const stage = document.getElementById("stage");
+      const iframe = document.createElement("iframe");
+      iframe.src = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}?autoplay=1&controls=0&rel=0&modestbranding=1&playsinline=1&loop=1&playlist=${VIDEO_ID}`;
+      iframe.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+      iframe.allowFullscreen = true;
+      iframe.title = "Preview";
+      stage.appendChild(iframe);
+      stage.classList.add("show");
+      document.getElementById("card").style.display = "none";
+      document.getElementById("gotcha").classList.add("show");
+      try { stage.requestFullscreen?.(); } catch (e) {}
+    }, 1400);
+  });
+</script>
 </body>
 </html>
